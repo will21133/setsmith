@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use Setsmith in your work, please cite it as below."
+title: "Setsmith: open-source software for fuzzy-set qualitative comparative analysis (fsQCA) and necessary condition analysis (NCA)"
+type: software
+authors:
+  - alias: will21133
+repository-code: "https://github.com/will21133/setsmith"
+url: "https://github.com/will21133/setsmith"
+license: GPL-3.0-or-later
+version: 0.1.0
+date-released: 2026-12-30
+keywords:
+  - qualitative comparative analysis
+  - fsQCA
+  - QCA
+  - fuzzy sets
+  - configurational analysis
+  - truth table
+  - necessary condition analysis
+  - NCA
+  - Model Context Protocol

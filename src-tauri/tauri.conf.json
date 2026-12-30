@@ -1,0 +1,53 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Setsmith",
+  "version": "0.1.0",
+  "identifier": "io.github.will21133.setsmith",
+  "build": {
+    "frontendDist": "loading"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app",
+      "nsis"
+    ],
+    "category": "Education",
+    "shortDescription": "Fuzzy-set qualitative comparative analysis (fsQCA)",
+    "longDescription": "Setsmith is a free desktop app for fuzzy-set qualitative comparative analysis (fsQCA). Import Excel, CSV or SPSS data, calibrate, test necessity (with NCA), build the truth table and get the configuration table with core and peripheral conditions. Check robustness, and export the report to Word and Excel. Results match the R packages QCA and NCA. Works offline. An MCP server lets AI assistants run the analysis with you.",
+    "copyright": "GPL-3.0-or-later",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.png",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../build/resources/": "resources/"
+    },
+    "macOS": {
+      "minimumSystemVersion": "12.0"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "English",
+          "SimpChinese"
+        ],
+        "displayLanguageSelector": false
+      },
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    }
+  }
+}
