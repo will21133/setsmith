@@ -68,7 +68,7 @@ export function Home({ onOpen }: { onOpen: (id: string) => void }) {
       <main className={`home-main${list?.length === 0 ? ' first' : ''}`}>
         <div className="home-intro">
           <h1>{L('Which combinations lead there?', '哪些条件组合会带来这个结果？')}</h1>
-          <p className="muted">{L('Fuzzy-set qualitative comparative analysis (fsQCA) from data to configuration table: calibrate, test necessity (also with NCA), build the truth table, compare solutions and check robustness. The numbers are tested against the R packages QCA and NCA.', '模糊集定性比较分析（fsQCA），从数据一直做到组态表：校准、必要性分析（含 NCA）、真值表、三种解、稳健性检验。数值与 R 软件包 QCA 和 NCA 逐项对照测试过。')}</p>
+          <p className="muted">{L('Fuzzy-set qualitative comparative analysis (fsQCA) from data to configuration table: calibrate, test necessity (also with NCA), build the truth table, compare solutions and check robustness. Calibration, necessity, truth tables, solutions and NCA effect sizes are tested against the R packages QCA and NCA.', '模糊集定性比较分析（fsQCA），从数据一直做到组态表：校准、必要性分析（含 NCA）、真值表、三种解、稳健性检验。校准、必要性、真值表、三种解和 NCA 效应量都与 R 软件包 QCA 和 NCA 对照测试过。')}</p>
           <div className="home-actions">
             <button type="button" className="btn primary" onClick={create}>
               <Plus size={14} /> {L('New project', '新建项目')}

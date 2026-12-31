@@ -16,9 +16,15 @@ The usual way goes through several programs: calibrate in one, minimise in anoth
 6. **Robustness.** The analysis is repeated with other thresholds and anchors. You see which paths survive.
 7. **Report** in Word with text, all tables and plots; also Excel, PNG, SVG and an R script.
 
+## Why not the program fsQCA?
+
+[fsQCA](https://sites.socsci.uci.edu/~cragin/fsQCA/software.shtml) by Charles Ragin costs nothing either, and it is the program most papers name. Setsmith adds what comes before and after the solution: everything in one window, the configuration table with its circles made for you, NCA, a robustness check and a report in Word. Use fsQCA if a reviewer or supervisor asks for that program, or if you need its analytic induction or subset/superset analysis, which Setsmith does not have.
+
 ## Same numbers as R
 
-97 problems (textbook data and random ones, 2 to 7 conditions) were solved with the R package QCA 3.25 and with Setsmith: calibration, necessity, truth tables, and the complex, parsimonious and intermediate solutions agree. So do NCA effect sizes, accuracy and ceiling lines with the package NCA 5.0.2 for 95 pairs of condition and outcome. The [reference values and the script](tests/fixtures) are here. For any analysis of your own, export the R script and compare.
+97 problems (textbook data and random ones, 2 to 7 conditions) were solved with the R package QCA 3.25 and with Setsmith: calibration, necessity, truth tables, and the complex, parsimonious and intermediate solutions agree. So do NCA effect sizes, accuracy and ceiling lines with the package NCA 5.0.2 for 95 pairs of condition and outcome. The [reference values and the script](tests/fixtures) are here. For any analysis of your own, export the R script and compare. [How the numbers are checked](https://will21133.github.io/checks/), for all tools of this family.
+
+Not compared with another program: the *p* value of NCA (a permutation test, so it varies a little with the random numbers), the robustness check and the exported files. They have tests of their own.
 
 The program fsQCA places the outer anchors a little differently from R (log odds of ±3 instead of memberships of exactly 0.95 and 0.05). You can choose either on the calibration page. With the anchors of fsQCA, the memberships that Rihoux and Ragin (2009) published for the example come out to the last printed digit. The solutions of the program itself have not been compared one by one.
 
@@ -59,7 +65,7 @@ npm test
 
 ## How it was made
 
-I am a student and wrote this with a lot of help from AI coding tools. The results are not taken on trust: every step is tested against R.
+I am a student and wrote this with a lot of help from AI coding tools. The results are not taken on trust: calibration, necessity, truth tables, the three solutions and the ceiling lines and effects of NCA are tested against R. What is not is listed [above](#same-numbers-as-r).
 
 ## Related tools
 
