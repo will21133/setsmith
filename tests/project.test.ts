@@ -19,6 +19,15 @@ test('the example gives the published sets and the published solution', () => {
   assert.deepEqual(byName['D*U*L*S'], [false, true, false, false, true]);
   assert.deepEqual(byName['D*L*~I*S'], [true, false, false, true, false]);
 });
+test('with the anchors of the program fsQCA the published memberships come out to the digit', () => {
+  // Rihoux and Ragin (2009) calibrated these with the program and printed two decimals
+  const e = exampleProject('en'), p = parseProject({ ...e, options: { ...e.options, odds: 'fsqca' } }), lf = ref.sets.LF, off: string[] = [];
+  for (const s of p.sets) memberships(p.data!, s, p.options.odds).values.forEach((v, i) => { if (Math.abs(v! - lf[s.id][i]) > 0.00501) off.push(`${s.id} ${i}: ${v} ${lf[s.id][i]}`); });
+  assert.deepEqual(off, []);
+  const r = run(p, p.analyses[0]);
+  assert.match(reportText(p, r, 'en'), /log odds of 3/); assert.match(rScript(p, r), /idm = 0\.9525741/);
+  assert.doesNotMatch(rScript(e, run(e, e.analyses[0])), /idm/);
+});
 test('tables and text in both languages', () => {
   for (const l of ['en', 'zh'] as const) {
     const p = exampleProject(l), r = run(p, p.analyses[0]), t = [calibrationTable(p, r, l), necessityTable(r, l), truthTableOf(r, r.yes, l), truthTableOf(r, r.no, l), configTable(r, l)!, solutionsTable(r, r.yes, l)!, robustTable(r, r.yes, robustness(p, p.analyses[0], 'yes'), l)];

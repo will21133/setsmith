@@ -16,6 +16,7 @@ import { ask, useJob, type Job } from './calc.ts';
 import { Sign, toPng } from './parts.tsx';
 import { CalibrationPage } from './Calibration.tsx';
 import { ConfigPage, DataPage, NecessityPage, ReportPage, RobustPage, TruthPage } from './Pages.tsx';
+import { DesktopLink, ONLINE } from './online.tsx';
 
 export type View = 'data' | 'sets' | 'necessity' | 'truth' | 'config' | 'robust' | 'report';
 export interface Ctx {
@@ -142,7 +143,7 @@ function Loaded({ s, onClose }: { s: ProjectState; onClose: () => void }) {
         <button type="button" className="icon-btn" title={L('Redo', '重做')} aria-label={L('Redo', '重做')} disabled={!s.canRedo} onClick={() => s.redo()}><Redo2 size={15} /></button>
         <span className={`save-status ${s.status}`}>{s.status === 'saving' ? L('Saving…', '保存中…') : s.status === 'error' ? t('saveFailed') : L('Saved', '已保存')}</span>
         <span className="spacer" />
-        <button type="button" className="btn ghost" onClick={() => dialog(<AIDialog onClose={() => dialog(null)} />)}><Plug size={14} /> {L('Connect AI', '连接 AI')}</button>
+        {ONLINE ? <DesktopLink app="setsmith" className="btn ghost" size={14} /> : (<button type="button" className="btn ghost" onClick={() => dialog(<AIDialog onClose={() => dialog(null)} />)}><Plug size={14} /> {L('Connect AI', '连接 AI')}</button>)}
         <Menu align="right" trigger={(open) => <button type="button" className="btn ghost" onClick={open}><Download size={14} /> {L('Export', '导出')}</button>}
           items={[
             { label: L('Report with all tables and plots (Word)', '报告：文字、全部表格和图（Word）'), run: () => ctx.exportFile('docx') },

@@ -1,6 +1,6 @@
 {
   "name": "setsmith",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-or-later",
@@ -10,6 +10,7 @@
     "start": "node app/main.ts",
     "mcp": "node mcp/main.ts",
     "build": "vite build",
+    "online": "vite build --mode online",
     "dev:web": "vite",
     "test": "node --test \"tests/**/*.test.ts\"",
     "typecheck": "tsc --noEmit -p .",
@@ -22,6 +23,8 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
+    "buffer": "^6.0.3",
+    "fflate": "^0.8.4",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -2,7 +2,7 @@
 
 哪些条件组合会带来某个结果？Setsmith 做的是模糊集定性比较分析（**fsQCA**）：从 Excel 表格开始，一直做到论文里那张 ●/⊗ 组态表，不用写代码。免费，支持 Mac 和 Windows。
 
-[**下载**](https://github.com/will21133/setsmith/releases/latest) · [English](../README.md)
+[**在浏览器里用**](https://will21133.github.io/setsmith/online/?lang=zh) · [**下载**](https://github.com/will21133/setsmith/releases/latest) · [English](../README.md)
 
 ![组态表：核心条件与边缘条件，右侧是案例分布图](images/screenshot-zh.jpg)
 
@@ -20,7 +20,7 @@
 
 用 R 软件包 QCA 3.25 和 Setsmith 分别解了 97 个问题（教科书数据和随机数据，2 到 7 个条件）：校准、必要性、真值表，以及复杂解、简约解、中间解都一致。NCA 的效应量、精确度和上限线，与软件包 NCA 5.0.2 在 95 对条件和结果上一致。[参考值和生成脚本](../tests/fixtures)都在仓库里。你自己的分析也可以导出 R 脚本来核对。
 
-还没有直接和 fsQCA 软件对过数。那个软件把锚点放在对数几率 ±3，R 则正好放在隶属度 0.95 和 0.05；Setsmith 与 R 相同，所以隶属度在小数点后第三位可能不同。
+fsQCA 软件对两端锚点的取法和 R 略有不同：前者是对数几率 ±3，后者正好是隶属度 0.95 和 0.05。校准页可以选用哪一种。选 fsQCA 的取法时，示例数据算出的隶属度与 Rihoux 和 Ragin（2009）公布的完全一致（公布到两位小数）。还没有拿 fsQCA 软件本身的解逐一对照。
 
 ## 做不了的
 

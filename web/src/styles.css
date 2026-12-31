@@ -1267,3 +1267,4 @@ b.odd { color: #b4480f; font-weight: 600; }
 .data-view thead th { position: sticky; top: 0; z-index: 1; }
 .data-view td.miss { color: var(--faint); background: #faf4e6; }
 @media (max-width: 1000px) { .cal { grid-template-columns: 180px minmax(0, 1fr); } .sidebar { width: 226px; } .tab { padding: 7px 8px 8px; } }
+.likewise { padding: 14px 8px 0; margin-bottom: 4px; }

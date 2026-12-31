@@ -61,7 +61,7 @@ Names of cases, summaries and results are returned, never the raw values of the 
   const setByName = (p: Project, ref: string): SetDef => p.sets.find((s) => s.name === pick(ref, p.sets.map((x) => x.name), 'set'))!;
   const needData = (p: Project) => { if (!p.data) throw new UserError('The project has no data yet. Call import_data.'); return p.data; };
   const describeSet = (p: Project, s: SetDef) => {
-    const a = p.data ? anchorsOf(p.data, s) : null, m = p.data ? memberships(p.data, s) : null, v = m?.values.filter((x): x is number => x !== null) ?? [], al = p.data ? alpha(p.data, s) : null, odd = p.data ? againstTheRest(p.data, s) : [];
+    const a = p.data ? anchorsOf(p.data, s) : null, m = p.data ? memberships(p.data, s, p.options.odds) : null, v = m?.values.filter((x): x is number => x !== null) ?? [], al = p.data ? alpha(p.data, s) : null, odd = p.data ? againstTheRest(p.data, s) : [];
     return { name: s.name, from: s.from, reversed_items: s.reverse, method: s.how, ...(s.how === 'percentile' ? { percentiles: s.percentiles ?? PERCENT } : {}), anchors: a ? { fully_in: r4(a.full), crossover: r4(a.cross), fully_out: r4(a.out) } : undefined, threshold: s.threshold, reason: s.reason, cronbach_alpha: r3(al, 2) ?? undefined, ...(odd.length ? { warning: `${odd.join(', ')} runs against the other items; if worded the other way round, give it in reversed_items` } : {}), ...(m?.error ? { problem: m.error.en } : { cases: v.length, share_above_half: r3(v.filter((x) => x > 0.5).length / v.length, 2), exactly_half: v.filter((x) => x === 0.5).length || undefined }) };
   };
   const describeAnalysis = (p: Project, a: Analysis) => {
@@ -119,7 +119,7 @@ Names of cases, summaries and results are returned, never the raw values of the 
   const anchor3 = (what: string) => z.object({ fully_in: z.number(), crossover: z.number(), fully_out: z.number() }).strict().optional().describe(what);
   server.registerTool('set_sets', {
     description: 'Create or change calibrated sets. Each set comes from one column, or from several items of a scale through their mean. A set with an existing name is changed: only what is given. Method: "direct" with anchors in the units of the data (fully_in > crossover > fully_out, or falling for a condition such as “few changes”), "percentile" (default 95/50/5), "crisp" with a threshold (1 from that value on), or "asis" if the column already holds memberships from 0 to 1.',
-    inputSchema: { project, sets: z.array(z.object({
+    inputSchema: { project, same_numbers_as: z.enum(['r', 'fsqca']).optional().describe('How the outer anchors are placed: like the R package QCA (memberships of exactly 0.95 and 0.05, default) or like the program fsQCA (log odds of 3 and −3). For all sets of the project'), sets: z.array(z.object({
       name: z.string().min(1).max(100).describe('Short name in the words of the study, e.g. "High trust"'),
       columns: z.array(z.string()).min(1).max(100).optional().describe('Needed for a new set'),
       reversed_items: z.array(z.string()).optional().describe('Items worded the other way round; needs scale'),
@@ -128,7 +128,7 @@ Names of cases, summaries and results are returned, never the raw values of the 
       anchors: anchor3('For method direct'), percentiles: anchor3('For method percentile, e.g. 95, 50, 5'), threshold: z.number().optional().describe('For method crisp'),
       rename_to: z.string().min(1).max(100).optional(), reason: z.string().max(5000).optional().describe('What the anchors are based on; shown in the report'),
     }).strict()).min(1).max(100) },
-  }, wrap(({ project, sets }: { project: string; sets: any[] }) => {
+  }, wrap(({ project, sets, same_numbers_as }: { project: string; sets: any[]; same_numbers_as?: 'r' | 'fsqca' }) => {
     const { id, p } = open(project), d = needData(p), all = d.columns.map((c) => c.name), next = [...p.sets], done: string[] = [];
     for (const q of sets) {
       const i = next.findIndex((s) => s.name === q.name), old = i >= 0 ? next[i] : undefined;
@@ -143,7 +143,7 @@ Names of cases, summaries and results are returned, never the raw values of the 
       if (i >= 0) next[i] = s; else next.push(s);
       done.push(s.name);
     }
-    const r = store.change(id, { set: { sets: next } }).project;
+    const r = store.change(id, { set: { sets: next, ...(same_numbers_as ? { options: { ...p.options, odds: same_numbers_as } } : {}) } }).project;
     return r.sets.filter((s) => done.includes(s.name)).map((s) => describeSet(r, s));
   }));
   server.registerTool('remove_sets', { description: 'Remove calibrated sets. They also leave every analysis that uses them; the data columns stay.', inputSchema: { project, names: z.array(z.string()).min(1) }, annotations: { destructiveHint: true } }, wrap(({ project, names }: { project: string; names: string[] }) => {

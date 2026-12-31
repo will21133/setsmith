@@ -90,8 +90,8 @@ export function reportText(p: Project, r: Run, l: Lang): string {
   const one = same.length === sets.length && same.every((s) => JSON.stringify(s.percentiles ?? PERCENT) === JSON.stringify(pc));
   const n = r.cases.length;
   out.push(T(l,
-    `${n} cases were analysed with fuzzy-set qualitative comparative analysis (fsQCA). ${one ? `All sets were calibrated with the direct method; the ${pc.full}th, ${pc.cross}th and ${pc.out}th percentiles served as anchors for full membership, the crossover point and full non-membership.` : 'The sets were calibrated with the anchors in the calibration table.'}${r.moved ? ' A constant of 0.001 was added to condition memberships of exactly 0.5, so that no case was lost.' : ''}`,
-    `本研究采用模糊集定性比较分析（fsQCA），共分析 ${n} 个案例。${one ? `所有变量均用直接法校准，分别以 ${pc.full}%、${pc.cross}%、${pc.out}% 分位数作为完全隶属、交叉点和完全不隶属的锚点。` : '各变量的校准锚点见校准表。'}${r.moved ? '条件隶属度恰好为 0.5 的，加 0.001 处理，以免丢失案例。' : ''}`));
+    `${n} cases were analysed with fuzzy-set qualitative comparative analysis (fsQCA). ${one ? `All sets were calibrated with the direct method; the ${pc.full}th, ${pc.cross}th and ${pc.out}th percentiles served as anchors for full membership, the crossover point and full non-membership.` : 'The sets were calibrated with the anchors in the calibration table.'}${p.options.odds === 'fsqca' ? ' The outer anchors correspond to log odds of 3 and −3, as in the program fsQCA.' : ''}${r.moved ? ' A constant of 0.001 was added to condition memberships of exactly 0.5, so that no case was lost.' : ''}`,
+    `本研究采用模糊集定性比较分析（fsQCA），共分析 ${n} 个案例。${one ? `所有变量均用直接法校准，分别以 ${pc.full}%、${pc.cross}%、${pc.out}% 分位数作为完全隶属、交叉点和完全不隶属的锚点。` : '各变量的校准锚点见校准表。'}${p.options.odds === 'fsqca' ? '两端锚点对应的对数几率为 3 和 −3，与 fsQCA 软件一致。' : ''}${r.moved ? '条件隶属度恰好为 0.5 的，加 0.001 处理，以免丢失案例。' : ''}`));
   const nec = (k: Side) => r.necessity.filter((q) => q[k].consistency >= 0.9).map((q) => `${q.present ? '' : '~'}${r.names[q.set]} (${num(q[k].consistency)}, RoN ${num(q[k].ron)})`), top = (k: Side) => Math.max(...r.necessity.map((q) => q[k].consistency));
   const [ny, nn] = [nec('yes'), nec('no')];
   out.push(T(l,
@@ -121,7 +121,7 @@ export function rScript(p: Project, r: Run): string {
   const v = (l: number[]) => `c(${l.map((x) => String(Number(x.toPrecision(12)))).join(', ')})`, d = p.data!, y = names.at(-1)!, conds = names.slice(0, -1);
   const line = sets.map((s, i) => {
     const x = numbers(d, s), raw = v(r.index.map((k) => x[k]!)), an = anchorsOf(d, s), t = `d$${names[i]}`;
-    const made = an ? `${t} <- calibrate(${raw}, type = "fuzzy", thresholds = ${v([an.out, an.cross, an.full])})` : s.how === 'crisp' ? `${t} <- as.numeric(${raw} >= ${s.threshold})` : `${t} <- ${raw}`;
+    const made = an ? `${t} <- calibrate(${raw}, type = "fuzzy", thresholds = ${v([an.out, an.cross, an.full])}${p.options.odds === 'fsqca' ? ', idm = 0.952574126822' : ''})` : s.how === 'crisp' ? `${t} <- as.numeric(${raw} >= ${s.threshold})` : `${t} <- ${raw}`;
     return `${made}  # ${s.name.replace(/\s+/g, ' ')}${i < sets.length - 1 && r.moved ? `\n${t}[${t} == 0.5] <- 0.501` : ''}`;
   });
   const exp = (k: Side) => conds.map((_, i) => { const e = a.expect[a.conditions[i]] ?? 'any'; return e === 'any' ? '-' : (e === 'present') === (k === 'yes') ? '1' : '0'; });

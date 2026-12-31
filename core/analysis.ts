@@ -82,7 +82,8 @@ export function anchorsOf(d: Data, s: SetDef): { full: number; cross: number; ou
 }
 export interface Member { values: (number | null)[]; error?: Note }
 const E = (en: string, zh: string): Note => ({ level: 'error', en, zh });
-export function memberships(d: Data, s: SetDef): Member {
+export const ODDS = { r: Math.log(19), fsqca: 3 };
+export function memberships(d: Data, s: SetDef, odds: keyof typeof ODDS = 'r'): Member {
   const x = numbers(d, s), none = (n: Note): Member => ({ values: x.map(() => null), error: n });
   if (!x.some((v) => v !== null)) return none(E(`${s.name}: the column has no numbers.`, `${s.name}：这一列没有数字。`));
   if (s.how === 'asis') return x.some((v) => v !== null && (v < 0 || v > 1)) ? none(E(`${s.name}: memberships lie between 0 and 1, this column goes beyond. Calibrate it.`, `${s.name}：隶属度应在 0 到 1 之间，这一列超出了范围，需要先校准。`)) : { values: x };
@@ -91,7 +92,7 @@ export function memberships(d: Data, s: SetDef): Member {
   if (!a) return none(E(`${s.name}: give three anchors.`, `${s.name}：请填写三个锚点。`));
   if (!(a.full > a.cross && a.cross > a.out) && !(a.full < a.cross && a.cross < a.out))
     return none(E(`${s.name}: the anchors must rise or fall in order; now they are ${a.full}, ${a.cross}, ${a.out}.${s.how === 'percentile' ? ' Too many cases have the same value for these percentiles.' : ''}`, `${s.name}：三个锚点必须依次变大或变小，现在是 ${a.full}、${a.cross}、${a.out}。${s.how === 'percentile' ? '相同的数值太多，无法用这些百分位。' : ''}`));
-  return { values: x.map((v) => (v === null ? null : calibrate(v, a))) };
+  return { values: x.map((v) => (v === null ? null : calibrate(v, a, ODDS[odds]))) };
 }
 /** A sensible start for a column: memberships stay as they are, anything else gets percentiles */
 export function firstGuess(d: Data, from: string[]): Pick<SetDef, 'how' | 'percentiles'> {
@@ -158,7 +159,7 @@ export function run(p: Project, a: Analysis, only?: Side): Run {
   const w = waiting(p, a);
   if (w) throw new UserError(w.en, w.zh);
   const d = p.data!, sets = a.conditions.map((c) => setOf(p, c)!), out = setOf(p, a.outcome)!;
-  const m = [...sets, out].map((s) => memberships(d, s)), bad = m.find((x) => x.error)?.error;
+  const m = [...sets, out].map((s) => memberships(d, s, p.options.odds)), bad = m.find((x) => x.error)?.error;
   if (bad) throw new UserError(bad.en, bad.zh);
   const names = caseNames(d), all = names.map((_, i) => i), index = all.filter((i) => m.every((x) => x.values[i] !== null));
   if (index.length < 2) throw new UserError('Fewer than two cases have values for all sets.', '所有变量都有数值的案例不足两个。');
@@ -238,7 +239,7 @@ export interface NcaRow { set: number; name: string; r: Nca; p: { ce: number; cr
 export function ncaRows(p: Project, a: Analysis, side: Side): NcaRow[] {
   const w = waiting(p, a);
   if (w) throw new UserError(w.en, w.zh);
-  const d = p.data!, raw = p.options.nca === 'raw', get = (s: SetDef) => { if (raw) return numbers(d, s); const m = memberships(d, s); if (m.error) throw new UserError(m.error.en, m.error.zh); return m.values; };
+  const d = p.data!, raw = p.options.nca === 'raw', get = (s: SetDef) => { if (raw) return numbers(d, s); const m = memberships(d, s, p.options.odds); if (m.error) throw new UserError(m.error.en, m.error.zh); return m.values; };
   const out = get(setOf(p, a.outcome)!), names = caseNames(d);
   return a.conditions.map((c, set) => {
     const s = setOf(p, c)!, v = get(s), keep = v.map((x, i) => (x !== null && out[i] !== null ? i : -1)).filter((i) => i >= 0);

@@ -4,6 +4,7 @@ import { Copy } from 'lucide-react';
 import { api, type Info, type Saved } from './api.ts';
 import { t, errText } from './i18n.ts';
 import { Modal, toast } from './ui.tsx';
+import { ONLINE } from './online.tsx';
 
 export function Logo({ small }: { small?: boolean }) {
   return (
@@ -19,7 +20,7 @@ export function Logo({ small }: { small?: boolean }) {
 }
 
 export function savedToast(r: Saved) {
-  toast(t('savedTo', { name: r.name }), 'info', { label: t('showInFolder'), run: () => void api.reveal(r.path) });
+  toast(t('savedTo', { name: r.name }), 'info', ONLINE ? undefined : { label: t('showInFolder'), run: () => void api.reveal(r.path) });
 }
 
 export function CopyBlock({ text }: { text: string }) {

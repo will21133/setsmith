@@ -1,7 +1,7 @@
 // Project format of Setsmith (.setsmith, JSON) and the changes that can be applied to it.
 import { z } from 'zod';
 
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '0.2.0';
 export const FILE_EXT = '.setsmith';
 
 /** An error whose message is meant for the user (English and Chinese). */
@@ -82,6 +82,8 @@ export const analysisSchema = z.object({
 export type Analysis = z.infer<typeof analysisSchema>;
 
 export const optionsSchema = z.object({
+  /** Anchors stand for memberships of exactly 0.95 and 0.05 (R package QCA), or for log odds of ±3 (the program fsQCA) */
+  odds: z.enum(['r', 'fsqca']).default('r'),
   /** Memberships of exactly 0.5 belong to no row: move them by 0.001, or leave the cases out */
   half: z.enum(['nudge', 'drop']).default('nudge'),
   /** Random orders for the test of the necessity effect */

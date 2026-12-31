@@ -2,11 +2,11 @@
 import { useMemo, useRef, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { newId, type Data, type SetDef } from '../../core/model.ts';
-import { againstTheRest, alpha, anchorsOf, firstGuess, memberships, numbers, PERCENT, suggestSets } from '../../core/analysis.ts';
+import { againstTheRest, alpha, anchorsOf, ODDS, firstGuess, memberships, numbers, PERCENT, suggestSets } from '../../core/analysis.ts';
 import { calibrate } from '../../core/qca.ts';
 import { INK, MAIN, SOFT, WARM } from '../../core/figure.ts';
 import { L } from './i18n.ts';
-import { Modal, NumberInput, Segmented, TextInput, toast } from './ui.tsx';
+import { Modal, NumberInput, Segmented, Select, TextInput, toast } from './ui.tsx';
 import { Notes } from './parts.tsx';
 import type { Ctx } from './Workspace.tsx';
 
@@ -16,7 +16,7 @@ const isNumber = (d: Data, name: string) => d.columns.find((c) => c.name === nam
 export function CalibrationPage({ ctx }: { ctx: Ctx }) {
   const { p, setSets, dialog } = ctx, d = p.data!, [picked, pick] = useState<string | null>(null);
   const s = p.sets.find((x) => x.id === picked) ?? p.sets[0];
-  const state = useMemo(() => new Map(p.sets.map((x) => { try { return [x.id, memberships(d, x)]; } catch (e) { const q = e as { message: string; zh?: string }; return [x.id, { values: [], error: { level: 'error' as const, en: q.message, zh: q.zh ?? q.message } }]; } })), [p.sets, d]);
+  const state = useMemo(() => new Map(p.sets.map((x) => { try { return [x.id, memberships(d, x, p.options.odds)]; } catch (e) { const q = e as { message: string; zh?: string }; return [x.id, { values: [], error: { level: 'error' as const, en: q.message, zh: q.zh ?? q.message } }]; } })), [p.sets, d, p.options.odds]);
   const add = () => dialog(<ColumnsDialog ctx={ctx} onClose={() => dialog(null)} onDone={(l) => { const q = l.map((x) => ({ id: newId(), ...x, name: free(p.sets, x.name), ...firstGuess(d, x.from) })); setSets([...p.sets, ...q], L('Add sets', '添加变量')); pick(q[0].id); dialog(null); }} />);
   if (!p.sets.length)
     return (
@@ -40,6 +40,8 @@ export function CalibrationPage({ ctx }: { ctx: Ctx }) {
           );
         })}
         <p className="hint" style={{ padding: '8px 8px 0' }}>{L('%: share of cases above 0.5', '百分比：隶属度大于 0.5 的案例占比')}</p>
+        <label className="field likewise"><span>{L('Same numbers as', '算法与谁一致')}</span><Select value={p.options.odds} onChange={(v) => ctx.setOptions({ odds: v })} options={[{ value: 'r', label: L('R package QCA', 'R 软件包 QCA') }, { value: 'fsqca', label: L('Program fsQCA', 'fsQCA 软件') }]} /></label>
+        <p className="hint" style={{ padding: '0 8px' }}>{L('The two place the outer anchors a little differently (0.950 or 0.953). Name the one you used in your paper.', '两者对两端锚点的取法略有不同（0.950 或 0.953）。论文里请写明用的是哪一种。')}</p>
       </div>
       <SetPage key={s.id} ctx={ctx} s={s} error={state.get(s.id)!.error} values={state.get(s.id)!.values} />
     </div>
@@ -88,7 +90,7 @@ function SetPage({ ctx, s, error, values }: { ctx: Ctx; s: SetDef; error?: Param
           {s.how === 'crisp' && <div className="anchors"><label className="field"><span>{L('1 from', '达到多少算 1')}</span><NumberInput value={s.threshold ?? null} onChange={(v) => v !== null && put({ threshold: v })} /></label></div>}
           {s.how === 'percentile' && same > 0 && <button type="button" className="link small" onClick={() => setSets(p.sets.map((x) => (x.how === 'percentile' ? { ...x, percentiles: pc } : x)), L('Same percentiles for all', '统一百分位'))}>{L(`Use ${pc.full}/${pc.cross}/${pc.out}% for all sets`, `所有变量都用 ${pc.full}/${pc.cross}/${pc.out}%`)}</button>}
           {error && <Notes list={[error]} />}
-          {s.how !== 'asis' && raw.length > 0 && <Curve raw={raw} s={s} a={a} move={(k, v) => (s.how === 'crisp' ? put({ threshold: v }, undefined, `drag${s.id}`) : put({ how: 'direct', anchors: { ...a!, [k]: v } }, undefined, `drag${s.id}`))} />}
+          {s.how !== 'asis' && raw.length > 0 && <Curve raw={raw} s={s} a={a} odds={ODDS[p.options.odds]} move={(k, v) => (s.how === 'crisp' ? put({ threshold: v }, undefined, `drag${s.id}`) : put({ how: 'direct', anchors: { ...a!, [k]: v } }, undefined, `drag${s.id}`))} />}
           <p className="stats">
             <span>N <b>{raw.length}</b></span><span>{L('mean', '均值')} <b>{short(mean)}</b></span><span>{L('SD', '标准差')} <b>{short(sd)}</b></span><span>{L('range', '范围')} <b>{short(low)} – {short(high)}</b></span>
             {al !== null && <span>{L('Cronbach’s α', '信度 α')} <b>{al.toFixed(2)}</b></span>}
@@ -104,7 +106,7 @@ function SetPage({ ctx, s, error, values }: { ctx: Ctx; s: SetDef; error?: Param
 }
 
 /** Histogram of the values with the calibration curve; the anchors can be dragged */
-function Curve({ raw, s, a, move }: { raw: number[]; s: SetDef; a: ReturnType<typeof anchorsOf>; move: (k: 'full' | 'cross' | 'out', v: number) => void }) {
+function Curve({ raw, s, a, odds, move }: { odds: number; raw: number[]; s: SetDef; a: ReturnType<typeof anchorsOf>; move: (k: 'full' | 'cross' | 'out', v: number) => void }) {
   const W = 760, H = 270, l = 40, r = 40, t = 26, b = 34, ref = useRef<SVGSVGElement>(null), drag = useRef<'full' | 'cross' | 'out' | null>(null), frozen = useRef<[number, number] | null>(null);
   const marks = s.how === 'crisp' ? [['cross', s.threshold ?? 0] as const] : a ? ([['out', a.out], ['cross', a.cross], ['full', a.full]] as const) : [];
   const all = [...raw, ...marks.map((m) => m[1])], [mn, mx] = [all.reduce((x, y) => Math.min(x, y)), all.reduce((x, y) => Math.max(x, y))], pad = (mx - mn || 1) * 0.04;
@@ -114,7 +116,7 @@ function Curve({ raw, s, a, move }: { raw: number[]; s: SetDef; a: ReturnType<ty
   const kinds = new Set(raw).size, n = Math.min(30, Math.max(6, kinds <= 25 ? kinds * 2 - 1 : Math.round(Math.sqrt(raw.length) * 1.6))), bins = new Array<number>(n).fill(0), w = (hi - lo) / n;
   for (const v of raw) bins[Math.min(n - 1, Math.max(0, Math.floor((v - lo) / w)))]++;
   const top = Math.max(...bins), ok = a && ((a.full > a.cross && a.cross > a.out) || (a.full < a.cross && a.cross < a.out));
-  const curve = s.how === 'crisp' ? `M${l} ${Y(0)}H${X(s.threshold ?? 0)}V${Y(1)}H${W - r}` : ok ? Array.from({ length: 121 }, (_, i) => { const v = lo + ((hi - lo) * i) / 120; return `${i ? 'L' : 'M'}${X(v).toFixed(1)} ${Y(calibrate(v, a)).toFixed(1)}`; }).join('') : '';
+  const curve = s.how === 'crisp' ? `M${l} ${Y(0)}H${X(s.threshold ?? 0)}V${Y(1)}H${W - r}` : ok ? Array.from({ length: 121 }, (_, i) => { const v = lo + ((hi - lo) * i) / 120; return `${i ? 'L' : 'M'}${X(v).toFixed(1)} ${Y(calibrate(v, a, odds)).toFixed(1)}`; }).join('') : '';
   const at = (e: React.PointerEvent) => { const q = ref.current!.getBoundingClientRect(), x = ((e.clientX - q.left) / q.width) * W, v = lo + ((x - l) / (W - l - r)) * (hi - lo), step = 10 ** Math.floor(Math.log10((hi - lo) / 100)); return Number((Math.round(v / step) * step).toPrecision(6)); };
   const word = { full: L('fully in', '完全隶属'), cross: s.how === 'crisp' ? L('threshold', '阈值') : L('crossover', '交叉点'), out: L('fully out', '完全不隶属') };
   return (

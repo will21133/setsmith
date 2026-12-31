@@ -2,7 +2,7 @@
 
 Which combinations of conditions lead to an outcome? Setsmith does fuzzy-set qualitative comparative analysis (**fsQCA**) from a spreadsheet to the ●/⊗ table of a paper, without code. Free, for Mac and Windows.
 
-[**Download**](https://github.com/will21133/setsmith/releases/latest) · [中文](docs/README.zh-CN.md)
+[**Use it in the browser**](https://will21133.github.io/setsmith/online/) · [**Download**](https://github.com/will21133/setsmith/releases/latest) · [中文](docs/README.zh-CN.md)
 
 ![The configuration table with core and peripheral conditions, next to the plot of the cases](docs/images/screenshot.jpg)
 
@@ -20,7 +20,7 @@ The usual way goes through several programs: calibrate in one, minimise in anoth
 
 97 problems (textbook data and random ones, 2 to 7 conditions) were solved with the R package QCA 3.25 and with Setsmith: calibration, necessity, truth tables, and the complex, parsimonious and intermediate solutions agree. So do NCA effect sizes, accuracy and ceiling lines with the package NCA 5.0.2 for 95 pairs of condition and outcome. The [reference values and the script](tests/fixtures) are here. For any analysis of your own, export the R script and compare.
 
-It has not been compared with the program fsQCA directly. That program puts the anchors at log odds of ±3, R at memberships of exactly 0.95 and 0.05; Setsmith follows R, so memberships can differ in the third decimal.
+The program fsQCA places the outer anchors a little differently from R (log odds of ±3 instead of memberships of exactly 0.95 and 0.05). You can choose either on the calibration page. With the anchors of fsQCA, the memberships that Rihoux and Ragin (2009) published for the example come out to the last printed digit. The solutions of the program itself have not been compared one by one.
 
 ## What it cannot do
 
